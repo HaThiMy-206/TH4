@@ -117,3 +117,160 @@ export default ProductInfo;
   3. **Kích hoạt Re-render (Update):** Hàm `setStep` thông báo cho React biết trạng thái đã thay đổi. Ngay lập tức, React gọi lại hàm `FlowDemo()` lần thứ hai. Dòng chữ `🔄 Component render!` tiếp tục được in ra trong Console.
   4. **Cập nhật thông minh (Commit):** Ở lần chạy này, giá trị `step` đã là `2`. React lấy ra cấu trúc JSX mới, so sánh với giao diện cũ và **chỉ cập nhật duy nhất** những phần có sự thay đổi trên màn hình (con số bước hiện tại thay đổi từ `1` thành `2` và dòng chữ chuyển từ "Xin chào!" sang "Đang học React").
   5. **Vòng lặp tiếp diễn:** Quá trình này sẽ lặp đi lặp lại liên tục từ bước 2 đến bước 4 mỗi khi người dùng tương tác với các nút bấm trên giao diện.
+
+## Tier 2 — Biến trong JSX (Đưa dữ liệu vào giao diện)
+
+### Bài 2.1 — Hiển thị biến đơn giản
+
+#### (UserProfileBMI.jsx)
+```jsx
+function UserProfileBMI() {
+    // 1. Khai báo thông tin cá nhân
+    const ten = "Nguyễn Văn Minh";
+    const tuoi = 20;
+    const queQuan = "Hà Nội";
+
+    // 2. Tính toán Chào buổi sáng/chiều/tối dựa vào giờ hiện tại
+    const gioHienTai = new Date().getHours();
+    let loiChao = "Chào buổi tối 🌙";
+    if (gioHienTai < 12) {
+        loiChao = "Chào buổi sáng ☀️";
+    } else if (gioHienTai < 18) {
+        loiChao = "Chào buổi chiều ⛅";
+    }
+
+    // 3. Tính chỉ số BMI (Công thức: Cân nặng / Chiều cao bình phương)
+    const canNangKg = 65;
+    const chieuCaoMet = 1.70;
+    const chiSoBMI = (canNangKg / (chieuCaoMet * chieuCaoMet)).toFixed(2);
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+            <h2>{loiChao}</h2>
+            
+            <fieldset style={{ marginBottom: "15px", padding: "15px" }}>
+                <legend>Thông tin cá nhân</legend>
+                <p><strong>Họ và tên:</strong> {ten}</p>
+                <p><strong>Tuổi:</strong> {tuoi}</p>
+                <p><strong>Quê quán:</strong> {queQuan}</p>
+            </fieldset>
+
+            <fieldset style={{ padding: "15px" }}>
+                <legend>Chỉ số sức khỏe</legend>
+                <p><strong>Cân nặng:</strong> {canNangKg} kg</p>
+                <p><strong>Chiều cao:</strong> {chieuCaoMet} m</p>
+                <p><strong>Chỉ số BMI của bạn:</strong> <span style={{ color: "blue", fontWeight: "bold" }}>{chiSoBMI}</span></p>
+                <p><strong>Đánh giá nhanh:</strong> {chiSoBMI < 18.5 ? "Hơi gầy" : chiSoBMI < 23 ? "Bình thường" : "Thừa cân"}</p>
+            </fieldset>
+        </div>
+    );
+}
+
+export default UserProfileBMI;
+
+### Bài 2.2 — Conditional Rendering (Hiển thị có điều kiện)
+
+#### 💻 Code giải bài tập Thử thách (SmartStatus.jsx)
+```jsx
+function SmartStatus() {
+    // 1. Trạng thái hoạt động (online/offline)
+    const isOnline = true;
+
+    // 2. Trạng thái đăng nhập để hiển thị Menu
+    const isLoggedIn = true;
+
+    // 3. Số lượng hàng hóa trong kho
+    const stock = 0;
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+            {/* Thử thách 1: Hiển thị icon trạng thái online/offline */}
+            <div style={{ marginBottom: "20px" }}>
+                <strong>Trạng thái hệ thống:</strong>{" "}
+                {isOnline ? <span>🟢 Đang hoạt động</span> : <span>🔴 Ngoại tuyến</span>}
+            </div>
+
+            {/* Thử thách 2: Hiện/ẩn menu dựa vào isLoggedIn */}
+            <div style={{ marginBottom: "20px", padding: "10px", background: "#f5f5f5" }}>
+                <h3>Thanh điều hướng</h3>
+                {isLoggedIn && (
+                    <nav>
+                        <ul style={{ listStyle: "none", padding: 0, display: "flex", gap: "15px" }}>
+                            <li><a href="#profile">Trang cá nhân</a></li>
+                            <li><a href="#settings">Cài đặt</a></li>
+                            <li><a href="#logout">Đăng xuất</a></li>
+                        </ul>
+                    </nav>
+                )}
+                {!isLoggedIn && <button>Đăng nhập ngay</button>}
+            </div>
+
+            {/* Thử thách 3: Hiển thị "Hết hàng" khi stock = 0 */}
+            <div>
+                <h3>Sản phẩm: Tai nghe Bluetooth</h3>
+                <p>Số lượng còn lại: {stock}</p>
+                {stock === 0 ? (
+                    <span style={{ color: "red", fontWeight: "bold", padding: "5px", border: "1px solid red" }}>
+                        ❌ Hết hàng
+                    </span>
+                ) : (
+                    <button style={{ background: "green", color: "white" }}>Thêm vào giỏ hàng</button>
+                )}
+            </div>
+        </div>
+    );
+}
+
+export default SmartStatus;
+```
+### Bài 2.3 — Render danh sách (List Rendering)
+
+#### 💻 Code giải bài tập Thử thách (ProductListSummary.jsx)
+```jsx
+function ProductListSummary() {
+    // 1. Khai báo danh sách 5 sản phẩm (Tên, Giá dạng số để dễ tính toán)
+    const danhSachSanPham = [
+        { id: "sp01", ten: "Ốp lưng iPhone 15", gia: 250000 },
+        { id: "sp02", ten: "Sạc dự phòng Anker 20000mAh", gia: 850000 },
+        { id: "sp03", ten: "Tai nghe Marshall Major IV", gia: 3500000 },
+        { id: "sp04", ten: "Củ sạc nhanh Apple 20W", gia: 550000 },
+        { id: "sp05", ten: "Bàn phím cơ Keychron K2", gia: 1850000 }
+    ];
+
+    // 2. Tính tổng giá của tất cả các sản phẩm bằng hàm reduce (hoặc dùng vòng lặp)
+    const tongTien = danhSachSanPham.reduce((sum, item) => sum + item.gia, 0);
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif" }}>
+            <h2>Danh sách sản phẩm hiện có</h2>
+            <ul style={{ lineHeight: "2" }}>
+                {danhSachSanPham.map((sanPham) => {
+                    // Kiểm tra nếu giá > 1.000.000đ thì đổi màu chữ thành đỏ
+                    const laGiaCao = sanPham.gia > 1000000;
+                    
+                    return (
+                        <li key={sanPham.id}>
+                            <span>{sanPham.ten}</span> -{" "}
+                            <span style={{ color: laGiaCao ? "red" : "black", fontWeight: laGiaCao ? "bold" : "normal" }}>
+                                {sanPham.gia.toLocaleString("vi-VN")}đ
+                            </span>
+                        </li>
+                    );
+                })}
+            </ul>
+
+            <hr style={{ border: "1px dashed #ccc", margin: "20px 0" }} />
+
+            {/* 3. Hiển thị tổng giá trị giỏ hàng */}
+            <div style={{ fontSize: "18px" }}>
+                <strong>Tổng giá trị tất cả sản phẩm:</strong>{" "}
+                <span style={{ color: "green", fontWeight: "bold" }}>
+                    {tongTien.toLocaleString("vi-VN")}đ
+                </span>
+            </div>
+        </div>
+    );
+}
+
+export default ProductListSummary;
+``` 
