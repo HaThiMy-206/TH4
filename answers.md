@@ -24,7 +24,7 @@
 * **Lỗi hiển thị trong tab Console:** Trình duyệt sẽ báo một lỗi nghiêm trọng dạng: `Uncaught SyntaxError: The requested module '/src/App.jsx' does not provide an export named 'default'`.
 * **Nguyên nhân cốt lõi:** File khởi chạy hệ thống (`main.jsx`) vẫn đang giữ lệnh `import App from './App.jsx'`. Khi chúng ta xóa lệnh export đi, `main.jsx` sẽ bị rơi vào trạng thái "yêu cầu tìm hàng nhưng đối tác không giao", dẫn đến việc toàn bộ luồng render giao diện của React bị gãy và dừng hoạt động ngay lập tức.
 
-#### Bài 0.2 — JSX là HTML "xịn hơn"
+### Bài 0.2 — JSX là HTML "xịn hơn"
 
 #### 1. Tại sao không được dùng thuộc tính `class` mà phải đổi thành `className` trong JSX?
 * **Bản chất của JSX:** JSX không phải là HTML thực sự, bản chất của nó là một cú pháp mở rộng sẽ bị biên dịch ngược về JavaScript thuần.
@@ -92,3 +92,28 @@ function ProductInfo() {
 
 export default ProductInfo;
 ```
+## Tier 1 — Hiểu luồng hoạt động của React
+
+### Bài 1.1 — Component render lần đầu
+
+* **Lý do render 1 lần:** Do component `LifecycleDemo` hiện tại chỉ chứa các thẻ giao diện tĩnh, chữ cố định và không có bất kỳ dữ liệu nào thay đổi. Nên khi ứng dụng chạy, React chỉ cần gọi hàm này đúng **1 lần duy nhất** (quá trình Initial Render) để lấy cấu trúc JSX hiển thị lên màn hình là xong nhiệm vụ.
+* **Điều kiện để render lại (Re-render):** Component sẽ chỉ được React gọi lại và tính toán lại giao diện khi:
+  1. **State thay đổi:** Giá trị biến trạng thái nội bộ (được tạo bởi `useState`) bị cập nhật.
+  2. **Props thay đổi:** Dữ liệu từ component cha truyền vào cho nó bị thay đổi.
+  3. **Component cha re-render:** Khi component cha chứa nó bị render lại, mặc định component con cũng sẽ bị re-render theo.
+
+### Bài 1.2 — Biến "bình thường" vs useState
+
+* **Khi chạy `BadCounter` (Biến thường):** Khi nhấn nút, giá trị của biến `count` trong bộ nhớ và trên tab Console vẫn tăng lên (`1, 2, 3...`), nhưng con số hiển thị trên giao diện màn hình (UI) vẫn giữ nguyên là `0`.
+* **Khi chạy `GoodCounter` (`useState`):** Khi nhấn nút, con số trên giao diện màn hình ngay lập tức nhảy số tăng dần (`1, 2, 3...`) đồng bộ hoàn toàn với mỗi cú click chuột.
+* **Số lần log "render" xuất hiện trong Console:** * Với `BadCounter`: Log render chỉ xuất hiện **1 lần duy nhất** lúc mở máy (Initial Render), dù bấm nút bao nhiêu lần đi nữa thì không có thêm log render nào.
+  * Với `GoodCounter`: Mỗi lần bấm nút tăng số, log render sẽ **xuất hiện thêm 1 lần** (Bấm 5 lần thì xuất hiện thêm 5 lần re-render).
+* **Bản chất cốt lõi:** Biến bình thường (`let count = 0`) khi thay đổi giá trị sẽ không có cơ chế nào để báo cho React biết. Ngược lại, khi dùng `useState`, hàm thay đổi trạng thái (`setCount`) có một đặc quyền tối cao là **ra lệnh cho React ép Component phải chạy lại (Re-render)** để vẽ lại giao diện mới với giá trị vừa cập nhật.
+### Bài 1.3 — Luồng hoạt động (Flow)
+
+* **Phân tích vòng lặp hoạt động (React Lifecycle Flow):**
+  1. **Khởi tạo ban đầu (Render):** Khi ứng dụng chạy, hàm `FlowDemo()` được gọi lần đầu ➔ Trả về cấu trúc JSX với giá trị `step = 1` ➔ React hiển thị giao diện lên màn hình và in dòng chữ `🔄 Component render!` lần thứ nhất.
+  2. **Người dùng tương tác (Trigger):** Khi click vào nút "Bước tiếp theo →", sự kiện `onClick` kích hoạt hàm nặc danh gọi đến `setStep(step + 1)`.
+  3. **Kích hoạt Re-render (Update):** Hàm `setStep` thông báo cho React biết trạng thái đã thay đổi. Ngay lập tức, React gọi lại hàm `FlowDemo()` lần thứ hai. Dòng chữ `🔄 Component render!` tiếp tục được in ra trong Console.
+  4. **Cập nhật thông minh (Commit):** Ở lần chạy này, giá trị `step` đã là `2`. React lấy ra cấu trúc JSX mới, so sánh với giao diện cũ và **chỉ cập nhật duy nhất** những phần có sự thay đổi trên màn hình (con số bước hiện tại thay đổi từ `1` thành `2` và dòng chữ chuyển từ "Xin chào!" sang "Đang học React").
+  5. **Vòng lặp tiếp diễn:** Quá trình này sẽ lặp đi lặp lại liên tục từ bước 2 đến bước 4 mỗi khi người dùng tương tác với các nút bấm trên giao diện.
