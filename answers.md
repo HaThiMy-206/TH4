@@ -818,3 +818,348 @@ function SuperFormValidation() {
 
 export default SuperFormValidation;
 ```
+## Tier 5 — Events cơ bản
+
+### Bài 5.1 — Click Events
+
+#### (EventPlayground.jsx)
+```jsx
+import { useState } from "react";
+
+function EventPlayground() {
+    // 1. State quản lý màu sắc ngẫu nhiên của hộp div
+    const [bgColor, setBgColor] = useState("#3498db");
+
+    // 2. State đếm số lần click riêng biệt cho 2 nút khác nhau
+    const [btn1Count, setBtn1Count] = useState(0);
+    const [btn2Count, setBtn2Count] = useState(0);
+
+    // 3. State quản lý nút Like toggle ❤️/🤍
+    const [isLiked, setIsLiked] = useState(false);
+
+    // Hàm xử lý đổi màu ngẫu nhiên (Thử thách 1)
+    function handleRandomColor() {
+        const cacChuSo = "0123456789ABCDEF";
+        let mauMoi = "#";
+        for (let i = 0; i < 6; i++) {
+            mauMoi += cacChuSo[Math.floor(Math.random() * 16)];
+        }
+        setBgColor(mauMoi);
+    }
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "500px" }}>
+            <h2>Thử thách Xử lý Sự kiện Click (Click Events)</h2>
+            <hr />
+
+            {/* Thử thách 1: Đổi màu ngẫu nhiên cho div */}
+            <div style={{ marginBottom: "25px" }}>
+                <h4>1. Hộp màu ma thuật</h4>
+                <div style={{
+                    width: "100%",
+                    height: "100px",
+                    backgroundColor: bgColor,
+                    borderRadius: "8px",
+                    display: "flex",
+                    justifyContent: "center",
+                    alignItems: "center",
+                    color: "white",
+                    fontWeight: "bold",
+                    textShadow: "1px 1px 3px rgba(0,0,0,0.5)",
+                    transition: "background-color 0.3s ease",
+                    marginBottom: "10px"
+                }}>
+                    Mã màu hiện tại: {bgColor}
+                </div>
+                {/* Truyền tham chiếu hàm, KHÔNG thêm dấu () */}
+                <button onClick={handleRandomColor} style={{ padding: "8px 16px", cursor: "pointer" }}>
+                    🎨 Đổi màu ngẫu nhiên
+                </button>
+            </div>
+
+            {/* Thử thách 2: Đếm số lần click vào từng nút riêng biệt */}
+            <div style={{ marginBottom: "25px" }}>
+                <h4>2. Bộ đếm click biệt lập</h4>
+                <div style={{ display: "flex", gap: "15px" }}>
+                    <button onClick={() => setBtn1Count(btn1Count + 1)} style={{ padding: "8px 12px" }}>
+                        Nút Trái (Đã bấm: {btn1Count})
+                    </button>
+                    <button onClick={() => setBtn2Count(btn2Count + 1)} style={{ padding: "8px 12px" }}>
+                        Nút Phải (Đã bấm: {btn2Count})
+                    </button>
+                </div>
+            </div>
+
+            {/* Thử thách 3: Nút Like với icon ❤️/🤍 toggle */}
+            <div style={{ marginBottom: "25px" }}>
+                <h4>3. Tương tác nút Like</h4>
+                <button 
+                    onClick={() => setIsLiked(!isLiked)}
+                    style={{
+                        padding: "10px 20px",
+                        fontSize: "16px",
+                        borderRadius: "20px",
+                        border: "1px solid #ccc",
+                        background: isLiked ? "#fff0f0" : "#fff",
+                        color: isLiked ? "#e74c3c" : "#333",
+                        cursor: "pointer",
+                        display: "flex",
+                        alignItems: "center",
+                        gap: "8px",
+                        fontWeight: "bold",
+                        boxShadow: "0 2px 4px rgba(0,0,0,0.05)"
+                    }}
+                >
+                    <span>{isLiked ? "❤️" : "🤍"}</span>
+                    <span>{isLiked ? "Đã thích rồi bác" : "Bấm thích"}</span>
+                </button>
+            </div>
+        </div>
+    );
+}
+
+export default EventPlayground;
+```
+### Bài 5.2 — Input Events
+
+#### (AdvancedInputEvents.jsx)
+```jsx
+import { useState } from "react";
+
+function AdvancedInputEvents() {
+    const [email, setEmail] = useState("");
+    const [error, setError] = useState("");
+    const [wordCount, setWordCount] = useState(0);
+
+    // Hàm xử lý sự kiện khi người dùng gõ phím (onChange)
+    function handleInputChange(event) {
+        const value = event.target.value;
+        setEmail(value);
+
+        // Thử thách 3: Logic đếm số từ (Word Count)
+        // Bẻ chuỗi thành mảng các từ dựa vào khoảng trắng, lọc bỏ các khoảng trắng thừa
+        const mangTu = value.trim().split(/\s+/);
+        // Nếu ô input trống rỗng thì số từ là 0, ngược lại bằng độ dài của mảng từ
+        const soTu = value.trim() === "" ? 0 : mangTu.length;
+        setWordCount(soTu);
+
+        // Thử thách 1: Validation thời gian thực xem có ký tự "@" không
+        if (value.trim() === "") {
+            setError("");
+        } else if (!value.includes("@")) {
+            setError("❌ Email không hợp lệ (Phải chứa ký tự '@' bác ơi)");
+        } else {
+            setError("✅ Định dạng email có vẻ ổn rồi đấy bác!");
+        }
+    }
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "450px" }}>
+            <h2>Thử thách Xử lý Sự kiện Ô nhập liệu (Input Events)</h2>
+            <hr />
+
+            <div style={{ marginBottom: "15px" }}>
+                <label style={{ display: "block", marginBottom: "8px", fontWeight: "bold" }}>
+                    Nhập địa chỉ Email của bác:
+                </label>
+                <input 
+                    type="text"
+                    value={email}
+                    onChange={handleInputChange}
+                    placeholder="vi_du_email@gmail.com..."
+                    style={{ 
+                        padding: "10px", 
+                        width: "100%", 
+                        boxSizing: "border-box",
+                        borderRadius: "4px",
+                        border: "1px solid #ccc" 
+                    }}
+                />
+            </div>
+
+            {/* Hiển thị kết quả kiểm tra Email (Thử thách 1) */}
+            {email && (
+                <p style={{ 
+                    fontSize: "14px", 
+                    fontWeight: "bold", 
+                    color: error.startsWith("✅") ? "green" : "red" 
+                }}>
+                    {error}
+                </p>
+            )}
+
+            {/* Hiển thị số từ đếm được (Thử thách 3) */}
+            <p style={{ background: "#f1f2f6", padding: "8px", borderRadius: "4px", fontSize: "14px" }}>
+                📊 Thống kê: <strong>{wordCount}</strong> từ đã nhập.
+            </p>
+
+            {/* Thử thách 2: Hiển thị giao diện xem trước (Realtime Preview) */}
+            <div style={{ 
+                marginTop: "20px", 
+                padding: "15px", 
+                background: "#e8f4fd", 
+                borderRadius: "6px",
+```
+### Bài 5.3 — Keyboard Events (10 phút)
+Code mẫu
+import { useState } from "react";
+
+function KeyboardEvents() {
+    const [lastKey, setLastKey] = useState("");
+    const [log, setLog] = useState([]);
+    const [inputValue, setInputValue] = useState("");
+    
+    // Xử lý phím trên toàn trang
+    function handleKeyDown(event) {
+        setLastKey(event.key);
+        
+        // Thêm vào log
+        setLog(prev => [...prev.slice(-4), event.key]); // Giữ 5 phím cuối
+    }
+    
+    // Xử lý phím trong input
+    function handleInputKeyDown(event) {
+        if (event.key === "Enter") {
+            if (inputValue.trim() !== "") {
+                alert("Bạn nhập: " + inputValue);
+                setInputValue("");
+            }
+        }
+        
+        if (event.key === "Escape") {
+            setInputValue("");
+        }
+    }
+    
+    return (
+        <div 
+            style={{ padding: "20px" }}
+            onKeyDown={handleKeyDown}
+            tabIndex={0}  // Để div có thể nhận focus
+        >
+            <h2>Keyboard Events</h2>
+            
+            <p>Phím cuối cùng: <strong>{lastKey || "Chưa nhấn"}</strong></p>
+            
+            <p>Log: {log.join(" → ")}</p>
+            
+            <hr />
+            
+            <h3>Nhập và nhấn Enter:</h3>
+            <input 
+                value={inputValue}
+                onChange={(e) => setInputValue(e.target.value)}
+                onKeyDown={handleInputKeyDown}
+                placeholder="Nhập rồi nhấn Enter..."
+                style={{ padding: "8px", width: "300px" }}
+            />
+            
+            <p style={{ fontSize: "12px", color: "#666" }}>
+                Nhấn Escape để xóa
+            </p>
+        </div>
+    );
+}
+
+export default KeyboardEvents;
+Thử thách
+Tạo "game" đoán phím: hiện phím ngẫu nhiên, nhấn đúng để thắng
+Di chuyển một ô vuông bằng phím mũi tên (↑↓←→)
+Tạo phím tắt Ctrl+D để đổi màu nền
+
+### Bài 5.4 — Form Events (Quản lý Form nâng cao)
+
+#### (ProfessionalForm.jsx)
+```jsx
+import { useState } from "react";
+
+function ProfessionalForm() {
+    // 1. Quản lý toàn bộ dữ liệu form trong 1 object duy nhất
+    const [formData, setFormData] = useState({
+        name: "",
+        email: "",
+        password: "",
+        confirmPassword: ""
+    });
+
+    const [submitted, setSubmitted] = useState(false);
+    const [errors, setErrors] = useState({}); // State riêng để quản lý lỗi
+
+    // Hàm cập nhật dữ liệu khi người dùng gõ phím
+    function handleChange(e) {
+        const { name, value } = e.target;
+        setFormData({ ...formData, [name]: value });
+
+        // Logic Validate Realtime (Thử thách 3: Hiển thị lỗi realtime)
+        let newErrors = { ...errors };
+        if (name === "email" && !value.includes("@")) {
+            newErrors.email = "❌ Email phải chứa ký tự '@'";
+        } else if (name === "email") {
+            delete newErrors.email;
+        }
+
+        if (name === "confirmPassword" && value !== formData.password) {
+            newErrors.confirmPassword = "❌ Mật khẩu xác nhận không khớp";
+        } else if (name === "confirmPassword") {
+            delete newErrors.confirmPassword;
+        }
+        setErrors(newErrors);
+    }
+
+    // Hàm xử lý khi nhấn nút Gửi (Submit)
+    function handleSubmit(e) {
+        e.preventDefault(); // CHẶN RELOAD TRANG - QUAN TRỌNG NHẤT
+        
+        // Kiểm tra lỗi lần cuối trước khi submit
+        if (Object.keys(errors).length === 0 && formData.name !== "") {
+            setSubmitted(true);
+        } else {
+            alert("Form vẫn còn lỗi, bác kiểm tra lại nhé!");
+        }
+    }
+
+    return (
+        <div style={{ padding: "20px", maxWidth: "400px" }}>
+            <h2>Đăng ký tài khoản</h2>
+            
+            {!submitted ? (
+                <form onSubmit={handleSubmit}>
+                    {/* Tên */}
+                    <div style={{ marginBottom: "10px" }}>
+                        <label>Tên: </label>
+                        <input name="name" value={formData.name} onChange={handleChange} required style={{ width: "100%" }} />
+                    </div>
+
+                    {/* Email */}
+                    <div style={{ marginBottom: "10px" }}>
+                        <label>Email: </label>
+                        <input name="email" value={formData.email} onChange={handleChange} required style={{ width: "100%" }} />
+                        {errors.email && <p style={{ color: "red", fontSize: "12px" }}>{errors.email}</p>}
+                    </div>
+
+                    {/* Mật khẩu */}
+                    <div style={{ marginBottom: "10px" }}>
+                        <label>Mật khẩu: </label>
+                        <input type="password" name="password" value={formData.password} onChange={handleChange} required style={{ width: "100%" }} />
+                    </div>
+
+                    {/* Xác nhận mật khẩu */}
+                    <div style={{ marginBottom: "10px" }}>
+                        <label>Xác nhận mật khẩu: </label>
+                        <input type="password" name="confirmPassword" value={formData.confirmPassword} onChange={handleChange} required style={{ width: "100%" }} />
+                        {errors.confirmPassword && <p style={{ color: "red", fontSize: "12px" }}>{errors.confirmPassword}</p>}
+                    </div>
+                    
+                    <button type="submit" style={{ padding: "8px 16px" }}>Đăng ký</button>
+                </form>
+            ) : (
+                <div style={{ background: "#d4edda", padding: "15px" }}>
+                    <h3>✅ Chào mừng {formData.name}!</h3>
+                    <button onClick={() => setSubmitted(false)}>Đăng ký tiếp</button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default ProfessionalForm;
