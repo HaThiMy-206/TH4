@@ -1163,3 +1163,249 @@ function ProfessionalForm() {
 }
 
 export default ProfessionalForm;
+```
+### Bài 6.1 — Render danh sách (List Rendering)
+
+#### (StudentList.jsx)
+```jsx
+import { useState } from "react";
+
+function StudentList() {
+    const [students] = useState([
+        { id: 1, name: "Minh", age: 20 },
+        { id: 2, name: "An", age: 21 },
+        { id: 3, name: "Linh", age: 19 },
+        { id: 4, name: "Nam", age: 22 }
+    ]);
+
+    // Tính tuổi trung bình
+    const tongTuoi = students.reduce((sum, s) => sum + s.age, 0);
+    const tuoiTrungBinh = (tongTuoi / students.length).toFixed(1);
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial" }}>
+            <h2>Danh sách sinh viên</h2>
+            <p><strong>Tuổi trung bình:</strong> {tuoiTrungBinh}</p>
+            
+            {students.map((student, index) => (
+                <div key={student.id} style={{ 
+                    padding: "10px", 
+                    margin: "5px 0",
+                    border: "1px solid #ddd",
+                    // Thử thách 2: Màu xanh nếu tuổi >= 20
+                    color: student.age >= 20 ? "green" : "black",
+                    fontWeight: student.age >= 20 ? "bold" : "normal"
+                }}>
+                    {/* Thử thách 1: Hiển thị STT (index + 1) */}
+                    {index + 1}. {student.name} - {student.age} tuổi
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default StudentList;
+```
+### Bài 6.2 — Thêm phần tử (CREATE)
+
+#### (ProfessionalCreate.jsx)
+```jsx
+import { useState, useRef } from "react";
+
+function ProfessionalCreate() {
+    const [items, setItems] = useState([
+        { id: 1, name: "HTML" },
+        { id: 2, name: "CSS" }
+    ]);
+    const [newName, setNewName] = useState("");
+    const [message, setMessage] = useState(""); // Thử thách 2: Thông báo thành công
+    
+    // Thử thách 3: Sử dụng useRef để focus lại vào ô input
+    const inputRef = useRef(null);
+
+    function handleAdd() {
+        // Thử thách 1: Validate trống
+        if (newName.trim() === "") {
+            setMessage("⚠️ Tên không được để trống!");
+            return;
+        }
+        
+        const newItem = { id: Date.now(), name: newName };
+        setItems([...items, newItem]);
+        
+        // Cập nhật thông báo và focus lại input
+        setMessage("✅ Đã thêm thành công!");
+        setNewName("");
+        inputRef.current.focus(); 
+        
+        // Tự ẩn thông báo sau 2 giây
+        setTimeout(() => setMessage(""), 2000);
+    }
+    
+    return (
+        <div style={{ padding: "20px" }}>
+            <h2>Thêm môn học nâng cao</h2>
+            
+            <div style={{ marginBottom: "15px" }}>
+                <input 
+                    ref={inputRef} // Gán ref vào đây để điều khiển
+                    value={newName}
+                    onChange={(e) => setNewName(e.target.value)}
+                    placeholder="Nhập tên môn học..."
+                    style={{ padding: "8px", marginRight: "10px" }}
+                />
+                <button onClick={handleAdd}>➕ Thêm</button>
+            </div>
+            
+            {/* Hiển thị thông báo */}
+            {message && <p style={{ color: message.startsWith("✅") ? "green" : "red" }}>{message}</p>}
+            
+            <h3>Danh sách:</h3>
+            {items.map(item => (
+                <div key={item.id} style={{ padding: "5px" }}>{item.name}</div>
+            ))}
+        </div>
+    );
+}
+
+export default ProfessionalCreate;
+```
+### Bài 6.3 — Xóa phần tử (DELETE)
+
+#### (ProfessionalDelete.jsx)
+```jsx
+import { useState } from "react";
+
+function ProfessionalDelete() {
+    const [items, setItems] = useState([
+        { id: 1, name: "Minh" },
+        { id: 2, name: "An" },
+        { id: 3, name: "Linh" }
+    ]);
+    
+    // State quản lý phần tử vừa xóa để thực hiện hoàn tác
+    const [lastDeleted, setLastDeleted] = useState(null);
+    const [msg, setMsg] = useState("");
+
+    function handleDelete(item) {
+        // Thử thách 3: Chỉ cho xóa khi confirm
+        if (!window.confirm(`Bạn có chắc muốn xóa sinh viên ${item.name}?`)) return;
+
+        // Lưu thông tin để có thể hoàn tác
+        setLastDeleted(item);
+        
+        // Thực hiện xóa
+        setItems(items.filter(i => i.id !== item.id));
+        
+        // Thử thách 1: Hiển thị tên đã xóa
+        setMsg(`🗑️ Đã xóa: ${item.name}`);
+
+        // Thử thách 2: Nút hoàn tác tồn tại trong 5 giây
+        setTimeout(() => setLastDeleted(null), 5000);
+        setTimeout(() => setMsg(""), 3000);
+    }
+
+    function handleUndo() {
+        if (lastDeleted) {
+            setItems([...items, lastDeleted]);
+            setLastDeleted(null);
+            setMsg("🔄 Đã khôi phục thành công!");
+        }
+    }
+
+    return (
+        <div style={{ padding: "20px" }}>
+            <h2>Xóa sinh viên (Nâng cao)</h2>
+            
+            {msg && <p style={{ color: "blue", fontWeight: "bold" }}>{msg}</p>}
+            
+            {/* Nút Hoàn tác (chỉ hiện trong 5 giây sau khi xóa) */}
+            {lastDeleted && (
+                <button onClick={handleUndo} style={{ background: "#3498db", color: "white", marginBottom: "10px" }}>
+                    🔄 Hoàn tác xóa {lastDeleted.name}
+                </button>
+            )}
+            
+            {items.map(item => (
+                <div key={item.id} style={{ display: "flex", justifyContent: "space-between", padding: "10px", borderBottom: "1px solid #ccc" }}>
+                    <span>{item.name}</span>
+                    <button onClick={() => handleDelete(item)} style={{ background: "red", color: "white" }}>Xóa</button>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default ProfessionalDelete;
+```
+### Bài 6.4 — Sửa phần tử (UPDATE)
+
+#### (ProfessionalUpdate.jsx)
+```jsx
+import { useState } from "react";
+
+function ProfessionalUpdate() {
+    const [items, setItems] = useState([
+        { id: 1, name: "Minh", age: 20 },
+        { id: 2, name: "An", age: 21 }
+    ]);
+    
+    const [editingId, setEditingId] = useState(null);
+    const [editName, setEditName] = useState("");
+    const [msg, setMsg] = useState(""); // Thử thách 3: Thông báo "Đã lưu"
+
+    function startEdit(item) {
+        setEditingId(item.id);
+        setEditName(item.name);
+    }
+    
+    function saveEdit() {
+        // Thử thách 2: Không cho lưu nếu tên trống
+        if (editName.trim() === "") {
+            alert("Tên không được để trống!");
+            return;
+        }
+        
+        setItems(items.map(item => 
+            item.id === editingId ? { ...item, name: editName } : item
+        ));
+        
+        setEditingId(null);
+        setMsg("✅ Đã lưu thành công!");
+        setTimeout(() => setMsg(""), 2000); // Tự ẩn thông báo
+    }
+    
+    return (
+        <div style={{ padding: "20px" }}>
+            <h2>Sửa thông tin sinh viên</h2>
+            {msg && <p style={{ color: "green", fontWeight: "bold" }}>{msg}</p>}
+            
+            {items.map(item => (
+                <div key={item.id} style={{ padding: "10px", borderBottom: "1px solid #eee" }}>
+                    {editingId === item.id ? (
+                        <div style={{ display: "flex", gap: "10px" }}>
+                            {/* Thử thách 1: Highlight ô input (border đậm màu) */}
+                            <input 
+                                value={editName}
+                                onChange={(e) => setEditName(e.target.value)}
+                                style={{ 
+                                    padding: "5px", 
+                                    border: "2px solid #3498db", 
+                                    borderRadius: "4px" 
+                                }}
+                            />
+                            <button onClick={saveEdit}>Lưu</button>
+                        </div>
+                    ) : (
+                        <div style={{ display: "flex", justifyContent: "space-between" }}>
+                            <span>{item.name}</span>
+                            <button onClick={() => startEdit(item)}>Sửa</button>
+                        </div>
+                    )}
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default ProfessionalUpdate;
