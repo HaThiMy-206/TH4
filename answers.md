@@ -380,7 +380,7 @@ export default App;
 ```
 ### Bài 3.3 — Props: Truyền dữ liệu từ cha → con
 
-#### 💻 Code giải bài tập Thử thách (PropsMaster.jsx)
+#### (PropsMaster.jsx)
 ```jsx
 // 1. Component UserCard (Nhận props: name, email, avatar)
 function UserCard({ name, email, avatar }) {
@@ -460,4 +460,361 @@ function PropsMaster() {
 }
 
 export default PropsMaster;
+```
+## Tier 4 — useState cơ bản
+
+### Bài 4.1 — useState với số (Đếm)
+
+####  (AdvancedCounter.jsx)
+```jsx
+import { useState } from "react";
+
+function AdvancedCounter() {
+    // Khai báo state lưu trữ số đếm, mặc định ban đầu là 0
+    const [count, setCount] = useState(0);
+
+    // Xác định trạng thái âm/dương/bằng không
+    let trangThaiSo = "Số không";
+    if (count > 0) {
+        trangThaiSo = "Số dương 📈";
+    } else if (count < 0) {
+        trangThaiSo = "Số âm 📉";
+    }
+
+    // Xác định màu sắc động dựa vào giá trị của count
+    let mauChu = "black";
+    if (count > 0) {
+        mauChu = "green";
+    } else if (count < 0) {
+        mauChu = "red";
+    }
+
+    return (
+        <div style={{ textAlign: "center", padding: "20px", fontFamily: "Arial" }}>
+            {/* Hiển thị số đếm kèm màu sắc thay đổi động */}
+            <h2>
+                Bộ đếm:{" "}
+                <span style={{ color: mauChu, fontSize: "32px", fontWeight: "bold" }}>
+                    {count}
+                </span>
+            </h2>
+
+            {/* Thử thách: Hiển thị trạng thái số */}
+            <p style={{ fontSize: "18px", fontStyle: "italic" }}>
+                Trạng thái: <strong>{trangThaiSo}</strong>
+            </p>
+
+            <div style={{ display: "flex", gap: "10px", justifyContent: "center", marginTop: "20px" }}>
+                <button onClick={() => setCount(count + 1)} style={{ padding: "8px 15px" }}>
+                    Tăng (+1)
+                </button>
+                
+                {/* Thử thách: Thêm nút Tăng 5 */}
+                <button onClick={() => setCount(count + 5)} style={{ padding: "8px 15px", background: "#2ecc71", color: "white", border: "none", borderRadius: "4px" }}>
+                    Tăng (+5)
+                </button>
+
+                <button onClick={() => setCount(count - 1)} style={{ padding: "8px 15px" }}>
+                    Giảm (-1)
+                </button>
+
+                <button onClick={() => setCount(count * 2)} style={{ padding: "8px 15px" }}>
+                    Nhân đôi
+                </button>
+
+                <button onClick={() => setCount(0)} style={{ padding: "8px 15px", background: "#7f8c8d", color: "white", border: "none", borderRadius: "4px" }}>
+                    Reset
+                </button>
+            </div>
+        </div>
+    );
+}
+
+export default AdvancedCounter;
+```
+### Bài 4.2 — useState với chuỗi (Input)
+
+#### (SmartForm.jsx)
+```jsx
+import { useState } from "react";
+
+function SmartForm() {
+    // 1. State quản lý ô nhập Tên và đếm ký tự
+    const [name, setName] = useState("");
+
+    // 2. State quản lý ô nhập Email và validate ký tự "@"
+    const [email, setEmail] = useState("");
+    const laEmailHopLe = email.includes("@");
+
+    // 3. State quản lý ô nhập Mật khẩu và trạng thái Ẩn/Hiện
+    const [password, setPassword] = useState("");
+    const [hienMatKhau, setHienMatKhau] = useState(false);
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "400px" }}>
+            <h2>Form đăng ký thông tin nâng cao</h2>
+            
+            {/* Thử thách 1: Ô nhập tên và Đếm số ký tự (X/100) */}
+            <div style={{ marginBottom: "15px" }}>
+                <label style={{ display: "block", marginBottom: "5px" }}>Họ và tên:</label>
+                <input 
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value.slice(0, 100))} // Giới hạn tối đa 100 ký tự
+                    placeholder="Nhập tên..."
+                    style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
+                />
+                <div style={{ textAlign: "right", fontSize: "12px", color: name.length >= 100 ? "red" : "#7f8c8d", marginTop: "4px" }}>
+                    {name.length}/100 ký tự
+                </div>
+            </div>
+
+            {/* Thử thách 2: Ô nhập Email và kiểm tra tính hợp lệ (Realtime Validation) */}
+            <div style={{ marginBottom: "15px" }}>
+                <label style={{ display: "block", marginBottom: "5px" }}>Địa chỉ Email:</label>
+                <input 
+                    type="text"
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Nhập email..."
+                    style={{ width: "100%", padding: "8px", boxSizing: "border-box" }}
+                />
+                {email && (
+                    <div style={{ fontSize: "13px", marginTop: "5px", fontWeight: "bold", color: laEmailHopLe ? "green" : "red" }}>
+                        {laEmailHopLe ? "✅ Email hợp lệ" : "❌ Email không hợp lệ (Thiếu ký tự @)"}
+                    </div>
+                )}
+            </div>
+
+            {/* Thử thách 3: Ô nhập mật khẩu với nút Ẩn/Hiện */}
+            <div style={{ marginBottom: "20px" }}>
+                <label style={{ display: "block", marginBottom: "5px" }}>Mật khẩu:</label>
+                <div style={{ display: "flex", gap: "5px" }}>
+                    <input 
+                        type={hienMatKhau ? "text" : "password"} // Thay đổi type động dựa vào state boolean
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Nhập mật khẩu..."
+                        style={{ flex: 1, padding: "8px" }}
+                    />
+                    <button 
+                        type="button"
+                        onClick={() => setHienMatKhau(!hienMatKhau)} // Đảo trạng thái true/false
+                        style={{ padding: "8px 12px", cursor: "pointer" }}
+                    >
+                        {hienMatKhau ? "👁️ Ẩn" : "👁️ Hiện"}
+                    </button>
+                </div>
+            </div>
+
+            {/* Tóm tắt thông tin đã nhập */}
+            <fieldset style={{ padding: "15px", background: "#f9f9f9", borderRadius: "6px" }}>
+```
+### Bài 4.3 — useState với boolean (Toggle)
+
+#### (ToggleMaster.jsx)
+```jsx
+import { useState } from "react";
+
+function ToggleMaster() {
+    // Thử thách 1: Ẩn/Hiện mật khẩu
+    const [isPasswordVisible, setIsPasswordVisible] = useState(false);
+    const [password, setPassword] = useState("");
+
+    // Thử thách 2: Accordion (Đóng/Mở nội dung câu hỏi)
+    const [isAccordionOpen, setIsAccordionOpen] = useState(false);
+
+    // Thử thách 3: Bật/Tắt bóng đèn
+    const [isLightOn, setIsLightOn] = useState(false);
+
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "500px", margin: "0 auto" }}>
+            <h2>Thử thách useState với Boolean (Toggle)</h2>
+            <hr />
+
+            {/* Thử thách 1: Ẩn/Hiện mật khẩu */}
+            <div style={{ marginBottom: "25px" }}>
+                <h4>1. Ô nhập mật khẩu bảo mật</h4>
+                <div style={{ display: "flex", gap: "5px" }}>
+                    <input 
+                        type={isPasswordVisible ? "text" : "password"} 
+                        value={password}
+                        onChange={(e) => setPassword(e.target.value)}
+                        placeholder="Nhập mật khẩu..."
+                        style={{ flex: 1, padding: "8px" }}
+                    />
+                    <button onClick={() => setIsPasswordVisible(!isPasswordVisible)} style={{ cursor: "pointer" }}>
+                        {isPasswordVisible ? "🙈 Ẩn" : "👁️ Hiện"}
+                    </button>
+                </div>
+            </div>
+
+            {/* Thử thách 2: Accordion (Click tiêu đề để mở/đóng) */}
+            <div style={{ marginBottom: "25px" }}>
+                <h4>2. Accordion Component (FAQ)</h4>
+                <div 
+                    onClick={() => setIsAccordionOpen(!isAccordionOpen)}
+                    style={{
+                        background: "#f1f2f6",
+                        padding: "12px",
+                        cursor: "pointer",
+                        display: "flex",
+                        justifyContent: "space-between",
+                        alignItems: "center",
+                        fontWeight: "bold",
+                        border: "1px solid #ced6e0",
+                        borderRadius: "4px"
+                    }}
+                >
+                    <span>Học React có khó không bác?</span>
+                    <span>{isAccordionOpen ? "▲" : "▼"}</span>
+                </div>
+                {isAccordionOpen && (
+                    <div style={{ padding: "12px", border: "1px solid #ced6e0", borderTop: "none", background: "#fff", lineHeight: "1.5" }}>
+                        Không khó đâu bác ơi! Cứ đi từng bước từ Tier 1 đến Tier 4 cùng tôi, hiểu rõ bản chất luồng dữ liệu là bao ngon lành cành đào nhé!
+                    </div>
+                )}
+            </div>
+
+            {/* Thử thách 3: Bật/Tắt bóng đèn với hiệu ứng màu sắc */}
+            <div style={{ marginBottom: "25px", textAlign: "center", padding: "15px", background: isLightOn ? "#fef9e7" : "#f4f6f7", borderRadius: "8px" }}>
+                <h4>3. Công tắc bóng đèn thông minh</h4>
+                <div style={{ fontSize: "
+```
+### Bài 4.4 — Kết hợp nhiều useState
+
+#### (SuperFormValidation.jsx)
+```jsx
+import { useState } from "react";
+
+function SuperFormValidation() {
+    // Khai báo các state độc lập để quản lý từng ô nhập liệu
+    const [name, setName] = useState("");
+    const [email, setEmail] = useState(""); // Thử thách 1: Thêm trường Email
+    const [age, setAge] = useState("");
+    const [isStudent, setIsStudent] = useState(false);
+    const [submitted, setSubmitted] = useState(false);
+    
+    // Khai báo state lưu lỗi để hiển thị ra màn hình cho người dùng biết
+    const [error, setError] = useState("");
+
+    function handleSubmit() {
+        // Kiểm tra xem đã điền đầy đủ các trường chưa
+        if (name.trim() === "" || email.trim() === "" || age === "") {
+            setError("⚠️ Vui lòng nhập đầy đủ thông tin, không được bỏ trống!");
+            return;
+        }
+
+        // Thử thách 2: Validate tuổi phải lớn hơn 0 và nhỏ hơn 100
+        const tuoiSo = Number(age);
+        if (tuoiSo <= 0 || tuoiSo >= 100) {
+            setError("⚠️ Tuổi nhập vào không hợp lệ! Tuổi phải lớn hơn 0 và nhỏ hơn 100.");
+            return;
+        }
+
+        // Kiểm tra nhanh định dạng email đơn giản
+        if (!email.includes("@")) {
+            setError("⚠️ Định dạng email không đúng (Thiếu ký tự @).");
+            return;
+        }
+
+        // Nếu tất cả điều kiện đều thỏa mãn, xóa lỗi và chuyển trạng thái thành công
+        setError("");
+        setSubmitted(true);
+    }
+    
+    function handleReset() {
+        setName("");
+        setEmail("");
+        setAge("");
+        setIsStudent(false);
+        setSubmitted(false);
+        setError("");
+    }
+    
+    return (
+        <div style={{ padding: "20px", fontFamily: "Arial, sans-serif", maxWidth: "400px" }}>
+            <h2>Form đăng ký thành viên nâng cao</h2>
+            
+            {/* Thử thách 3: Hiển thị lời chào realtime ngay khi người dùng gõ tên */}
+            {name.trim() && (
+                <p style={{ color: "#3498db", fontWeight: "bold", fontSize: "16px" }}>
+                    👋 Xin chào: {name}!
+                </p>
+            )}
+
+            {!submitted ? (
+                <div>
+                    {/* Hiển thị thông báo lỗi tập trung nếu có */}
+                    {error && (
+                        <div style={{ color: "red", background: "#fdf2f2", padding: "10px", borderRadius: "4px", marginBottom: "15px", fontSize: "14px", border: "1px solid red" }}>
+                            {error}
+                        </div>
+                    )}
+
+                    <div style={{ marginBottom: "10px" }}>
+                        <label style={{ display: "block", marginBottom: "4px" }}>Họ và tên: </label>
+                        <input 
+                            value={name}
+                            onChange={(e) => setName(e.target.value)}
+                            style={{ width: "100%", padding: "6px" }}
+                        />
+                    </div>
+                    
+                    {/* Thử thách 1: Giao diện ô nhập Email */}
+                    <div style={{ marginBottom: "10px" }}>
+                        <label style={{ display: "block", marginBottom: "4px" }}>Địa chỉ Email: </label>
+                        <input 
+                            type="email"
+                            value={email}
+                            onChange={(e) => setEmail(e.target.value)}
+                            style={{ width: "100%", padding: "6px" }}
+                            placeholder="example@gmail.com"
+                        />
+                    </div>
+                    
+                    <div style={{ marginBottom: "10px" }}>
+                        <label style={{ display: "block", marginBottom: "4px" }}>Tuổi: </label>
+                        <input 
+                            type="number"
+                            value={age}
+                            onChange={(e) => setAge(e.target.value)}
+                            style={{ width: "100%", padding: "6px" }}
+                        />
+                    </div>
+                    
+                    <div style={{ marginBottom: "15px" }}>
+                        <label style={{ cursor: "pointer" }}>
+                            <input 
+                                type="checkbox"
+                                checked={isStudent}
+                                onChange={(e) => setIsStudent(e.target.checked)}
+                                style={{ marginRight: "6px" }}
+                            />
+                            Là sinh viên
+                        </label>
+                    </div>
+                    
+                    <button onClick={handleSubmit} style={{ padding: "8px 16px", background: "#3498db", color: "white", border: "none", borderRadius: "4px", cursor: "pointer", fontWeight: "bold" }}>
+                        Đăng ký ngay
+                    </button>
+                </div>
+            ) : (
+                /* Giao diện khi đăng ký thành công */
+                <div style={{ background: "#d4edda", color: "#155724", padding: "15px", borderRadius: "4px", border: "1px solid #c3e6cb" }}>
+                    <h3>🎉 Đăng ký thành công!</h3>
+                    <p><strong>Tên:</strong> {name}</p>
+                    <p><strong>Email:</strong> {email}</p>
+                    <p><strong>Tuổi:</strong> {age}</p>
+                    <p><strong>Sinh viên:</strong> {isStudent ? "Có" : "Không"}</p>
+                    <button onClick={handleReset} style={{ marginTop: "10px", padding: "6px 12px", background: "#155724", color: "white", border: "none", borderRadius: "4px", cursor: "pointer" }}>
+                        Đăng ký lại
+                    </button>
+                </div>
+            )}
+        </div>
+    );
+}
+
+export default SuperFormValidation;
 ```
