@@ -225,7 +225,7 @@ export default SmartStatus;
 ```
 ### Bài 2.3 — Render danh sách (List Rendering)
 
-#### 💻 Code giải bài tập Thử thách (ProductListSummary.jsx)
+#### (ProductListSummary.jsx)
 ```jsx
 function ProductListSummary() {
     // 1. Khai báo danh sách 5 sản phẩm (Tên, Giá dạng số để dễ tính toán)
@@ -274,3 +274,190 @@ function ProductListSummary() {
 
 export default ProductListSummary;
 ``` 
+## Tier 3 — Chia Component (Tư duy tổ chức giao diện)
+
+### Bài 3.1 — Tại sao phải chia?
+
+* **Hệ quả của việc gom tất cả vào một file (Monolithic Component):** Khi dự án phình to, một file chứa toàn bộ giao diện từ Đầu trang (Header), Thân trang (Content) cho đến Chân trang (Footer) có thể dài lên tới hàng trăm, hàng ngàn dòng code. Điều này gây ra cực kỳ nhiều khó khăn: code bị rối, rất khó để tìm và sửa lỗi, các đoạn giao diện giống nhau phải sao chép - dán (copy-paste) lặp đi lặp lại, và khi làm việc nhóm thì nhiều người rất dễ sửa đè code lên nhau gây ra xung đột (Conflict).
+* **Lợi ích cốt lõi của việc chia nhỏ Component:**
+  1. **Tái sử dụng mã nguồn (Reusability):** Thay vì phải viết đi viết lại cấu trúc thẻ cho từng sản phẩm, ta chỉ cần viết duy nhất một Component `<ProductCard />` rồi gọi nó ra bao nhiêu lần tùy thích.
+  2. **Dễ bảo trì và nâng cấp (Maintainability):** Mỗi file chỉ quản lý khoảng 20-30 dòng code tập trung vào một nhiệm vụ duy nhất (Ví dụ: File `Header.jsx` chỉ lo giao diện thanh điều hướng). Khi giao diện lỗi ở đâu, ta chỉ cần tìm đúng file đó để sửa mà không sợ làm ảnh hưởng đến các phần khác.
+  3. **Tối ưu hóa làm việc nhóm (Teamwork):** Các thành viên trong đội có thể chia nhau ra: người lo làm component Header, người lo làm component Footer một cách độc lập, không ai đụng chạm vào file của ai, giúp tăng tốc độ hoàn thiện dự án lên rất nhiều lần.
+  ### Bài 3.2 — Bài tập chia component
+
+#### Bài 1: Phân tích cấu trúc luồng dữ liệu (Props Flow) giữa Cha và Con
+
+* **Mối quan hệ Cha - Con:** * `App.jsx` đóng vai trò là **Component Cha**. Nơi này nắm giữ mảng dữ liệu gốc `products` chứa thông tin của cả 3 chiếc điện thoại.
+  * `ProductCard.jsx` đóng vai trò là **Component Con**. Bản chất của nó giống như một chiếc "khuôn đúc" rỗng, chỉ lo phần định dạng giao diện (CSS, bố cục thẻ HTML) chứ không có dữ liệu cố định nào cả.
+* **Cơ chế truyền nhận dữ liệu (`Props`):** * Tại component cha (`App.jsx`), chúng ta dùng hàm `.map()` để duyệt qua từng sản phẩm. Cứ mỗi sản phẩm, cha sẽ gọi một chiếc khuôn `<ProductCard />` và "gửi chuyển phát nhanh" các gói dữ liệu đi kèm bao gồm: `name`, `price`, và `image`.
+  * Tại component con (`ProductCard.jsx`), hàm nhận các gói dữ liệu này thông qua tham số đầu vào dạng bóc tách dữ liệu: `function ProductCard({ name, price, image })`. Sau đó, con chỉ việc quăng các biến này vào đúng cặp dấu ngoặc nhọn `{}` trên giao diện để hiển thị ra cho người dùng.
+* **Tối ưu hóa mã nguồn:** Nhờ cách tổ chức này, nếu sau này cửa hàng có tăng lên 100 sản phẩm, chúng ta chỉ cần cập nhật thêm data vào mảng `products` ở file cha, còn file con `ProductCard.jsx` vẫn giữ nguyên vẹn 20 dòng code ban đầu mà không cần phải viết thêm một dòng nào, giúp tối ưu hiệu năng và quản lý mã nguồn cực kỳ đỉnh cao.
+
+#### Bài 2
+##### Header.jsx
+```
+function Header() {
+    return (
+        <header style={{
+            background: "#2c3e50",
+            color: "white",
+            padding: "15px 20px",
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center"
+        }}>
+            <h1 style={{ margin: 0, fontSize: "20px" }}>Cửa hàng điện thoại</h1>
+            <nav>
+                <a href="/" style={{ color: "white", marginRight: "15px", textDecoration: "none" }}>Trang chủ</a>
+                <a href="/products" style={{ color: "white", marginRight: "15px", textDecoration: "none" }}>Sản phẩm</a>
+                <a href="/contact" style={{ color: "white", textDecoration: "none" }}>Liên hệ</a>
+            </nav>
+        </header>
+    );
+}
+
+export default Header;
+```
+##### Footer.jsx
+```
+function Footer() {
+    return (
+        <footer style={{
+            background: "#f8f9fa",
+            color: "#6c757d",
+            textAlign: "center",
+            padding: "15px",
+            marginTop: "30px",
+            borderTop: "1px solid #dee2e6"
+        }}>
+            <p style={{ margin: 0 }}>© 2026 Cửa hàng điện thoại. All rights reserved.</p>
+        </footer>
+    );
+}
+
+export default Footer;
+```
+##### App.jsx
+```
+import Header from "./components/Header";
+import Footer from "./components/Footer";
+import ProductCard from "./components/ProductCard";
+
+function App() {
+    const products = [
+        { id: 1, name: "iPhone 15", price: "25.000.000", image: "[https://via.placeholder.com/200](https://via.placeholder.com/200)" },
+        { id: 2, name: "Samsung S24", price: "22.000.000", image: "[https://via.placeholder.com/200](https://via.placeholder.com/200)" },
+        { id: 3, name: "Xiaomi 14", price: "15.000.000", image: "[https://via.placeholder.com/200](https://via.placeholder.com/200)" }
+    ];
+
+    return (
+        <div style={{ display: "flex", flexDirection: "column", minHeight: "100vh" }}>
+            {/* 1. Phần Đầu Trang */}
+            <Header />
+            
+            {/* 2. Phần Thân Trang chứa danh sách sản phẩm */}
+            <main style={{ flex: 1, padding: "20px" }}>
+                <h2 style={{ textAlign: "center", marginBottom: "20px" }}>Sản phẩm nổi bật</h2>
+                <div style={{ display: "flex", justifyContent: "center", flexWrap: "wrap" }}>
+                    {products.map(product => (
+                        <ProductCard 
+                            key={product.id}
+                            name={product.name}
+                            price={product.price}
+                            image={product.image}
+                        />
+                    ))}
+                </div>
+            </main>
+            
+            {/* 3. Phần Chân Trang */}
+            <Footer />
+        </div>
+    );
+}
+
+export default App;
+```
+### Bài 3.3 — Props: Truyền dữ liệu từ cha → con
+
+#### 💻 Code giải bài tập Thử thách (PropsMaster.jsx)
+```jsx
+// 1. Component UserCard (Nhận props: name, email, avatar)
+function UserCard({ name, email, avatar }) {
+    return (
+        <div style={{
+            border: "1px solid #e0e0e0",
+            borderRadius: "10px",
+            padding: "15px",
+            margin: "10px",
+            textAlign: "center",
+            boxShadow: "0 2px 5px rgba(0,0,0,0.05)",
+            width: "200px"
+        }}>
+            <img src={avatar} alt={name} style={{ width: "80px", height: "80px", borderRadius: "50%", objectFit: "cover" }} />
+            <h3 style={{ margin: "10px 0 5px 0" }}>{name}</h3>
+            <p style={{ color: "#7f8c8d", fontSize: "14px", margin: 0 }}>{email}</p>
+        </div>
+    );
+}
+
+// 2. Component PriceTag (Nhận props: originalPrice, salePrice)
+function PriceTag({ originalPrice, salePrice }) {
+    // Tính số phần trăm giảm giá nếu có salePrice
+    const phanTramGiam = salePrice ? Math.round(((originalPrice - salePrice) / originalPrice) * 100) : 0;
+
+    return (
+        <div style={{ padding: "10px", fontFamily: "Arial" }}>
+            {salePrice ? (
+                <div>
+                    {/* Nếu có giá sale: Hiện giá mới màu đỏ, giá cũ gạch ngang */}
+                    <span style={{ color: "#e74c3c", fontSize: "20px", fontWeight: "bold", marginRight: "10px" }}>
+                        {salePrice.toLocaleString("vi-VN")}đ
+                    </span>
+                    <span style={{ color: "#95a5a6", textDecoration: "line-through", fontSize: "14px" }}>
+                        {originalPrice.toLocaleString("vi-VN")}đ
+                    </span>
+                    <span style={{ marginLeft: "10px", background: "#2ecc71", color: "white", padding: "2px 6px", borderRadius: "4px", fontSize: "12px" }}>
+                        -{phanTramGiam}%
+                    </span>
+                </div>
+            ) : (
+                /* Nếu không sale: Chỉ hiện giá gốc màu đen */
+                <span style={{ color: "#2c3e50", fontSize: "20px", fontWeight: "bold" }}>
+                    {originalPrice.toLocaleString("vi-VN")}đ
+                </span>
+            )}
+        </div>
+    );
+}
+
+// 3. Component Cha lắp ráp và hiển thị 3 UserCard khác nhau
+function PropsMaster() {
+    return (
+        <div style={{ padding: "20px" }}>
+            <h2>Thử thách 1 & 3: Danh sách thành viên (UserCard)</h2>
+            <div style={{ display: "flex", flexWrap: "wrap" }}>
+                <UserCard name="Nguyễn Văn Minh" email="minh@gmail.com" avatar="[https://i.pravatar.cc/150?img=11](https://i.pravatar.cc/150?img=11)" />
+                <UserCard name="Trần Thị An" email="an.tt@gmail.com" avatar="[https://i.pravatar.cc/150?img=5](https://i.pravatar.cc/150?img=5)" />
+                <UserCard name="Lê Hoàng Linh" email="linhlh@gmail.com" avatar="[https://i.pravatar.cc/150?img=12](https://i.pravatar.cc/150?img=12)" />
+            </div>
+
+            <hr style={{ border: "1px dashed #ccc", margin: "30px 0" }} />
+
+            <h2>Thử thách 2: Hiển thị nhãn giá (PriceTag)</h2>
+            <div style={{ display: "flex", gap: "30px" }}>
+                <div>
+                    <p>Sản phẩm A (Đang giảm giá):</p>
+                    <PriceTag originalPrice={500000} salePrice={350000} />
+                </div>
+                <div>
+                    <p>Sản phẩm B (Giá gốc, không sale):</p>
+                    <PriceTag originalPrice={1200000} />
+                </div>
+            </div>
+        </div>
+    );
+}
+
+export default PropsMaster;
+```
